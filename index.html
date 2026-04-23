@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eGO CRM - Portal del cliente</title>
+    
+    <link rel="icon" type="image/png" href="https://i.imgur.com/6i7gzBV.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #323A46;
+            --accent: #5dade2;
+            --ego-blue: #007bff;
+            --bg: #f0f4f8;
+            --white: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --whatsapp: #25d366;
+            --font-main: 'Poppins', sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: var(--font-main); background: var(--bg); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; color: var(--text-main); }
+
+        #portal-page, #optimizer-page { width: 100%; max-width: 1200px; transition: all 0.3s ease; }
+        #learning-page { width: 100%; max-width: 1450px; transition: all 0.3s ease; }
+
+        #learning-page, #optimizer-page { display: none; }
+        #portal-page { padding-bottom: 150px; }
+
+        .main-header { background: var(--primary); border-radius: 24px; padding: 25px 40px; text-align: center; color: white; margin-bottom: 35px; width: 100%; }
+        .logo-img { max-width: 200px; height: auto; margin-bottom: 10px; }
+        h1 { font-size: 26px; margin: 0; font-weight: 600; }
+
+        .section-container { margin-bottom: 35px; width: 100%; }
+        .section-title { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 18px; border-bottom: 2px solid #cbd5e1; padding-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .grid { display: grid; gap: 15px; grid-template-columns: repeat(2, 1fr); }
+        @media (min-width: 768px) {
+            .grid-5 { grid-template-columns: repeat(5, 1fr); }
+            .grid-4 { grid-template-columns: repeat(4, 1fr); }
+            .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .card { background: var(--white); padding: 25px 15px; border-radius: 18px; text-decoration: none; color: var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.02); transition: all 0.3s ease; border: 1px solid rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 130px; }
+        .card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .icon { font-size: 32px; margin-bottom: 12px; }
+        h3 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
+
+        .footer-buttons { margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .footer-link { color: var(--text-muted); font-size: 14px; cursor: pointer; text-decoration: none; font-weight: 500; }
+        .forgot-pw { color: var(--ego-blue); font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; gap: 5px; }
+
+        /* ===================== OPTIMIZADOR ===================== */
+        .opt-container { background: white; border-radius: 24px; padding: 40px; border: 1px solid #e2e8f0; }
+        .opt-header { text-align: center; margin-bottom: 35px; }
+        .opt-header h2 { color: var(--primary); font-size: 26px; margin: 10px 0 5px; }
+        .opt-header p { color: var(--text-muted); font-size: 15px; margin: 0; }
+
+        .drop-zone { border: 2px dashed #cbd5e1; border-radius: 20px; padding: 60px 40px; text-align: center; cursor: pointer; transition: all 0.3s; background: #f8fafc; }
+        .drop-zone:hover, .drop-zone.dragover { border-color: var(--ego-blue); background: #eef2ff; }
+        .drop-zone i { font-size: 48px; color: #cbd5e1; margin-bottom: 15px; display: block; transition: color 0.3s; }
+        .drop-zone:hover i, .drop-zone.dragover i { color: var(--ego-blue); }
+        .drop-zone p { margin: 0; color: var(--text-muted); font-size: 15px; }
+        .drop-zone span { font-size: 13px; color: #94a3b8; display: block; margin-top: 8px; }
+        #file-input-opt { display: none; }
+
+        .opt-queue { margin-top: 25px; display: none; }
+        .opt-queue-title { font-size: 13px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .opt-queue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+
+        .thumb-card { border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; position: relative; aspect-ratio: 4/3; background: #f1f5f9; }
+        .thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .thumb-card .thumb-status { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.55); color: white; font-size: 10px; font-weight: 600; text-align: center; padding: 4px; }
+        .thumb-card .thumb-status.done { background: rgba(16,185,129,0.85); }
+        .thumb-card .thumb-status.processing { background: rgba(0,123,255,0.8); }
+
+        .opt-actions { margin-top: 25px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .btn-primary { background: var(--ego-blue); color: white; border: none; padding: 14px 32px; border-radius: 50px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: var(--font-main); transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+        .btn-primary:hover { background: #0056b3; transform: translateY(-1px); }
+        .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: none; border: 2px solid var(--primary); color: var(--primary); padding: 12px 28px; border-radius: 50px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: var(--font-main); transition: 0.2s; }
+        .btn-secondary:hover { background: var(--primary); color: white; }
+
+        .opt-info { margin-top: 20px; background: #eef2ff; border-radius: 12px; padding: 15px 20px; font-size: 13px; color: #3730a3; border-left: 4px solid var(--ego-blue); }
+        .opt-info strong { display: block; margin-bottom: 4px; }
+
+        .progress-bar-opt { height: 6px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 8px; }
+        .progress-bar-opt-fill { height: 100%; background: var(--ego-blue); width: 0%; transition: width 0.3s; border-radius: 10px; }
+
+        /* ===================== LEARNING ===================== */
+        .learning-container { display: flex; flex-direction: column; background: white; border-radius: 24px; overflow: hidden; min-height: 700px; border: 1px solid #e2e8f0; box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+        
+        @media (min-width: 900px) {
+            .learning-container { flex-direction: row; height: 920px; }
+            .learn-sidebar { width: 320px; display: flex; flex-direction: column; border-right: 1px solid #e2e8f0; }
+            .learn-nav { flex-direction: column !important; overflow-y: auto; }
+            .learn-item { width: 100%; margin-bottom: 5px; }
+            .mobile-content-slot { display: none; }
+        }
+
+        .learn-sidebar { background: var(--primary); }
+        .sidebar-header { padding: 30px 20px 20px 20px; }
+        .sidebar-title { color: white; font-weight: 700; font-size: 14px; text-transform: uppercase; margin-bottom: 15px; }
+        .search-input { width: 100%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 10px 12px 10px 35px; border-radius: 10px; color: white; font-size: 14px; outline: none; }
+        
+        .learn-nav { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .learn-item { padding: 14px 18px; background: transparent; border: none; color: #94a3b8; text-align: left; font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 8px; display: flex; align-items: center; text-transform: uppercase; white-space: nowrap; transition: 0.2s; width: 100%; position: relative; }
+        .learn-item.active { background: var(--ego-blue); color: white; }
+        .mobile-content-slot { background: #f8fafc; }
+
+        .learn-main { flex: 1; display: flex; flex-direction: column; background: #f8fafc; overflow: hidden; }
+        
+        @media (max-width: 899px) {
+            .learn-main { display: none; }
+            .learn-item.active::after { content: '\f078'; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; right: 15px; }
+            .learn-content { padding: 20px !important; }
+            .section-intro { padding: 15px !important; margin-bottom: 15px !important; }
+            .section-intro p { font-size: 13px !important; }
+            .tutorial-grid { gap: 10px !important; }
+            .tutorial-box { padding: 15px !important; min-height: 60px !important; flex-direction: row !important; align-items: center !important; gap: 15px; }
+            .tutorial-box i { margin-bottom: 0 !important; font-size: 18px !important; width: 25px; }
+            .tutorial-box div { font-size: 13px !important; margin-bottom: 0 !important; color: var(--text-main) !important; display: block !important; }
+            .wiki-footer { margin-top: 20px !important; padding: 20px !important; }
+            .btn-wiki { padding: 10px 20px !important; font-size: 13px !important; }
+        }
+
+        .learn-header { background: white; padding: 25px; display: flex; flex-direction: column; border-bottom: 1px solid #e2e8f0; gap: 15px; }
+        @media (min-width: 600px) { .learn-header { height: 90px; flex-direction: row; justify-content: space-between; align-items: center; } }
+        
+        .progress-box { width: 100%; max-width: 200px; }
+        .progress-text { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 6px; color: var(--text-muted); }
+        .p-bar-bg { height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+        .p-bar-fill { height: 100%; background: #2ecc71; width: 0%; transition: 0.5s; }
+
+        .learn-content { padding: 35px; overflow-y: auto; flex: 1; }
+        .section-intro { background: #eef2ff; padding: 25px; border-radius: 15px; margin-bottom: 30px; border-left: 5px solid var(--ego-blue); }
+        .section-intro p { margin: 0; font-size: 15px; color: var(--text-main); line-height: 1.7; }
+        .tutorial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+        .tutorial-box { background: white; padding: 25px; border-radius: 15px; border: 1px solid #e2e8f0; text-decoration: none; color: var(--text-main); position: relative; transition: 0.2s; display: flex; flex-direction: column; min-height: 140px; }
+        .tutorial-box:hover { border-color: var(--ego-blue); transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.05); }
+        .tutorial-box.visited::after { content: "\f058"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; top: 15px; right: 15px; color: #10b981; font-size: 18px; }
+        .wiki-footer { margin-top: 50px; padding: 40px; background: var(--primary); border-radius: 20px; color: white; text-align: center; }
+        .btn-wiki { display: inline-block; margin-top: 20px; background: var(--ego-blue); color: white; padding: 14px 35px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 15px; }
+        
+        .btn-back { font-family: var(--font-main); background: none; border: 2px solid var(--primary); padding: 12px 30px; border-radius: 50px; cursor: pointer; margin-bottom: 30px; font-weight: 700; font-size: 14px; }
+        .btn-back:hover { background: var(--primary); color: white; }
+
+        /* ===================== ROBOT / CHATBOT ===================== */
+        .robot-container { position: fixed; bottom: 30px; right: 30px; z-index: 2000; display: flex; align-items: flex-end; gap: 15px; }
+        .robot-head { 
+            width: 80px; height: 80px; 
+            background: url('https://i.imgur.com/UyQRWqR.png') center/cover; 
+            border-radius: 50%; 
+            border: 4px solid white; 
+            box-shadow: 0 0 20px rgba(93, 173, 226, 0.6), 0 8px 20px rgba(0,0,0,0.2); 
+            cursor: pointer; 
+            transition: 0.3s; 
+            flex-shrink: 0;
+            animation: float 3s ease-in-out infinite;
+        }
+        .robot-head:hover { transform: scale(1.1); box-shadow: 0 0 30px rgba(93, 173, 226, 0.9); }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+        /* Chat window */
+        .chat-window {
+            display: none;
+            flex-direction: column;
+            width: 340px;
+            height: 480px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+        .chat-window.open { display: flex; animation: popUp 0.3s ease-out; }
+        @keyframes popUp { from { opacity: 0; transform: translateY(15px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .chat-header {
+            background: var(--primary);
+            padding: 15px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .chat-avatar { width: 38px; height: 38px; border-radius: 50%; background: url('https://i.imgur.com/UyQRWqR.png') center/cover; border: 2px solid var(--accent); flex-shrink: 0; }
+        .chat-header-info { flex: 1; }
+        .chat-header-name { color: white; font-weight: 700; font-size: 14px; }
+        .chat-header-status { color: #5dade2; font-size: 11px; display: flex; align-items: center; gap: 5px; }
+        .status-dot { width: 6px; height: 6px; background: #2ecc71; border-radius: 50%; }
+        .chat-close { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 18px; padding: 0; transition: color 0.2s; }
+        .chat-close:hover { color: white; }
+
+        .chat-messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; background: #f8fafc; }
+        .chat-messages::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 13px; line-height: 1.5; }
+        .msg.bot { background: white; color: var(--text-main); border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; align-self: flex-start; }
+        .msg.user { background: var(--ego-blue); color: white; border-bottom-right-radius: 4px; align-self: flex-end; }
+        .msg.typing { background: white; border: 1px solid #e2e8f0; align-self: flex-start; display: flex; align-items: center; gap: 4px; padding: 12px 16px; }
+        .typing-dot { width: 7px; height: 7px; background: #94a3b8; border-radius: 50%; animation: bounce 1.2s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        .chat-input-area { padding: 12px 15px; background: white; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0; }
+        .chat-input { flex: 1; border: 1px solid #e2e8f0; border-radius: 20px; padding: 10px 15px; font-family: var(--font-main); font-size: 13px; resize: none; outline: none; max-height: 80px; line-height: 1.4; color: var(--text-main); }
+        .chat-input:focus { border-color: var(--ego-blue); }
+        .chat-send { width: 38px; height: 38px; background: var(--ego-blue); border: none; border-radius: 50%; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }
+        .chat-send:hover { background: #0056b3; transform: scale(1.05); }
+        .chat-send:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+
+        .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .chip { background: #eef2ff; color: var(--ego-blue); border: 1px solid #c7d2fe; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: var(--font-main); }
+        .chip:hover { background: var(--ego-blue); color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- ============ ROBOT CHATBOT ============ -->
+    <div class="robot-container">
+        <div class="chat-window" id="chat-window">
+            <div class="chat-header">
+                <div class="chat-avatar"></div>
+                <div class="chat-header-info">
+                    <div class="chat-header-name">Asistente eGO</div>
+                    <div class="chat-header-status"><span class="status-dot"></span> Conectado</div>
+                </div>
+                <button class="chat-close" onclick="toggleChat()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="msg bot">
+                    👋 ¡Hola! Soy el asistente de eGO CRM. Puedo ayudarte con cualquier duda sobre el software.<br><br>¿Por dónde quieres empezar?
+                    <div class="quick-chips">
+                        <button class="chip" onclick="sendChip('¿Cómo subo un inmueble?')">Subir inmueble</button>
+                        <button class="chip" onclick="sendChip('¿Cómo creo un usuario nuevo?')">Crear usuario</button>
+                        <button class="chip" onclick="sendChip('¿Cómo funciona el embudo de ventas?')">Embudo ventas</button>
+                        <button class="chip" onclick="sendChip('¿Cómo sincronizo mi calendario?')">Calendario</button>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <textarea class="chat-input" id="chat-input" placeholder="Escribe tu pregunta..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+                <button class="chat-send" id="chat-send-btn" onclick="sendMessage()">
+                    <i class="fa-solid fa-paper-plane" style="font-size:14px;"></i>
+                </button>
+            </div>
+        </div>
+        <div class="robot-head" onclick="toggleChat()"></div>
+    </div>
+
+    <!-- ============ PORTAL PAGE ============ -->
+    <div id="portal-page">
+        <header class="main-header">
+            <img src="https://i.imgur.com/kVfITDo.png" alt="eGO CRM" class="logo-img">
+            <h1>Portal del cliente</h1>
+        </header>
+
+        <div class="section-container">
+            <div class="section-title">🚀 1. Primeros Pasos</div>
+            <div class="grid grid-5">
+                <a href="https://admin.egorealestate.com/egocore" target="_blank" class="card"><div class="icon">🔑</div><h3>Accede al CRM</h3></a>
+                <a href="https://wiki-es.egorealestate.com/login" target="_blank" class="card"><div class="icon">🎓</div><h3>Academia de eGO / Tutoriales</h3></a>
+                <a href="https://www.egorealestate.es/webinars" target="_blank" class="card"><div class="icon">📅</div><h3>Calendario Webinars</h3></a>
+                <a href="https://wiki-es.egorealestate.com/grabaciones-formaciones/ego-real-estate" target="_blank" class="card"><div class="icon">🎥</div><h3>Formaciones Grabadas</h3></a>
+                <a href="https://wiki-es.egorealestate.com/software/configuraciones/configuraciones-de-empresa" target="_blank" class="card"><div class="icon">🏢</div><h3>Configura tu empresa</h3></a>
+            </div>
+        </div>
+
+        <div class="section-container">
+            <div class="section-title">⚡ 2. Uso del CRM</div>
+            <div class="grid grid-4">
+                <a href="https://wiki-es.egorealestate.com/es/software/configuraciones/crear-usuarios" target="_blank" class="card"><div class="icon">👤➕</div><h3>Crear usuarios</h3></a>
+                <a href="https://wiki-es.egorealestate.com/es/software/inmuebles/inmuebles/subir-inmuebles" target="_blank" class="card"><div class="icon">📤</div><h3>Subir inmueble al CRM</h3></a>
+                <div class="card" onclick="showPage('optimizer-page')" style="cursor:pointer; border: 1px solid var(--accent);">
+                    <div class="icon">📸</div><h3>Optimizador de fotos</h3>
+                </div>
+                <a href="https://wiki-es.egorealestate.com/software/oportunidades/crear-oportunidades" target="_blank" class="card"><div class="icon">📈</div><h3>Crea una oportunidad</h3></a>
+            </div>
+        </div>
+
+        <div class="section-container">
+            <div class="section-title">📖 3. Formación por secciones</div>
+            <div style="width:100%;">
+                <div class="card" onclick="showPage('learning-page')" style="border: 2px solid var(--ego-blue); background: #eef2ff; cursor:pointer; min-height: 110px;">
+                    <div class="icon">🎓</div>
+                    <h3 style="font-weight: 700; font-size: 16px;">ACCEDER AL CENTRO DE FORMACIÓN POR SECCIONES</h3>
+                    <p style="font-size: 12px; margin-top: 8px; color: var(--text-muted);">Explora todos los módulos y aprende a tu ritmo.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-container">
+            <div class="section-title">📞 4. Contacto Directo</div>
+            <div class="grid grid-3">
+                <a href="mailto:support@egorealestate.com" class="card">
+                    <div class="icon" style="color: #5dade2;"><i class="fa-solid fa-envelope"></i></div>
+                    <h3>Contacto por Email</h3>
+                </a>
+                <a href="tel:+34910380590" class="card">
+                    <div class="icon" style="color: var(--primary);"><i class="fa-solid fa-phone"></i></div>
+                    <h3>Contacto Telefónico</h3>
+                </a>
+                <a href="https://wa.me/34650585692" target="_blank" class="card">
+                    <div class="icon" style="color: var(--whatsapp);"><i class="fa-brands fa-whatsapp"></i></div>
+                    <h3>Contacto WhatsApp</h3>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-buttons">
+            <div class="footer-link" onclick="alert('Presiona Ctrl+D para añadir a favoritos')">⭐ Guardar este portal en favoritos</div>
+            <a href="https://admin.egorealestate.com/egocore/forgotpassword" target="_blank" class="forgot-pw">
+                <i class="fa-solid fa-unlock-keyhole"></i> ¿Has olvidado tu contraseña?
+            </a>
+        </div>
+    </div>
+
+    <!-- ============ OPTIMIZER PAGE ============ -->
+    <div id="optimizer-page">
+        <button class="btn-back" onclick="showPage('portal-page')">← Volver al Portal</button>
+        <div class="opt-container">
+            <div class="opt-header">
+                <div style="font-size: 56px;">📸</div>
+                <h2>Optimizador de Imágenes</h2>
+                <p>Convierte tus fotos a <strong>1600×1200 px</strong> en formato PNG o JPG, listas para eGO CRM</p>
+            </div>
+
+            <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input-opt').click()" 
+                 ondragover="handleDrag(event, true)" ondragleave="handleDrag(event, false)" ondrop="handleDrop(event)">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>Arrastra tus fotos aquí o haz clic para seleccionarlas</p>
+                <span>JPG, PNG, WEBP, HEIC — Múltiples archivos permitidos</span>
+            </div>
+            <input type="file" id="file-input-opt" multiple accept="image/*" onchange="handleFiles(this.files)">
+
+            <div class="opt-queue" id="opt-queue">
+                <div class="opt-queue-title" id="queue-count">0 fotos seleccionadas</div>
+                <div class="opt-queue-grid" id="thumb-grid"></div>
+
+                <div class="opt-actions">
+                    <div style="flex:1;">
+                        <label style="font-size:13px; font-weight:600; color:var(--text-main); margin-bottom:8px; display:block;">Formato de salida</label>
+                        <div style="display:flex; gap:10px;">
+                            <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+                                <input type="radio" name="fmt" value="image/jpeg" checked style="accent-color: var(--ego-blue);"> JPG
+                            </label>
+                            <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+                                <input type="radio" name="fmt" value="image/png" style="accent-color: var(--ego-blue);"> PNG
+                            </label>
+                        </div>
+                        <div class="progress-bar-opt" id="prog-bar" style="display:none;">
+                            <div class="progress-bar-opt-fill" id="prog-fill"></div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" id="btn-process" onclick="processImages()">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Optimizar y descargar ZIP
+                    </button>
+                    <button class="btn-secondary" onclick="resetOptimizer()">Limpiar</button>
+                </div>
+
+                <div class="opt-info">
+                    <strong>ℹ️ ¿Qué hace el optimizador?</strong>
+                    Redimensiona todas las fotos a 1600×1200 px manteniendo la proporción (añade bandas si es necesario), y las empaqueta en un ZIP listo para subir al CRM.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ LEARNING PAGE ============ -->
+    <div id="learning-page">
+        <button class="btn-back" onclick="showPage('portal-page')">← Volver al Portal</button>
+        <div class="learning-container">
+            <aside class="learn-sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-title">Por secciones</div>
+                    <div style="position:relative">
+                        <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:12px; top:13px; color:#94a3b8; font-size:13px;"></i>
+                        <input type="text" id="learn-search" class="search-input" placeholder="Buscar sección..." onkeyup="filterSections()">
+                    </div>
+                </div>
+                <nav class="learn-nav" id="learn-menu"></nav>
+            </aside>
+            <main class="learn-main">
+                <header class="learn-header">
+                    <div id="learn-title" style="font-weight: 700; color: var(--primary); font-size: 20px;">Selecciona una sección</div>
+                    <div class="progress-box">
+                        <div class="progress-text"><span>PROGRESO</span> <span id="percent-text">0%</span></div>
+                        <div class="p-bar-bg"><div class="p-bar-fill" id="learn-pfill"></div></div>
+                    </div>
+                </header>
+                <div class="learn-content" id="learn-content">
+                    <div style="text-align:center; padding-top:100px; color:#94a3b8;">
+                        <i class="fa-solid fa-arrow-left" style="font-size:40px; margin-bottom:20px;"></i>
+                        <p>Selecciona una categoría del menú para comenzar</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ============ JSZip ============ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <script>
+    // ===================== PAGES =====================
+    function showPage(id) {
+        ['portal-page','learning-page','optimizer-page'].forEach(p => document.getElementById(p).style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+        if(id === 'learning-page') initLearnMenu();
+        window.scrollTo(0,0);
+    }
+
+    // ===================== OPTIMIZER =====================
+    let selectedFiles = [];
+
+    function handleDrag(e, over) {
+        e.preventDefault();
+        document.getElementById('drop-zone').classList.toggle('dragover', over);
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        handleDrag(e, false);
+        handleFiles(e.dataTransfer.files);
+    }
+
+    function handleFiles(files) {
+        selectedFiles = [...selectedFiles, ...Array.from(files)];
+        renderQueue();
+    }
+
+    function renderQueue() {
+        const queue = document.getElementById('opt-queue');
+        const grid = document.getElementById('thumb-grid');
+        const count = document.getElementById('queue-count');
+        queue.style.display = selectedFiles.length ? 'block' : 'none';
+        count.textContent = `${selectedFiles.length} foto${selectedFiles.length !== 1 ? 's' : ''} seleccionada${selectedFiles.length !== 1 ? 's' : ''}`;
+        grid.innerHTML = '';
+        selectedFiles.forEach((f, i) => {
+            const url = URL.createObjectURL(f);
+            grid.innerHTML += `
+                <div class="thumb-card" id="thumb-${i}">
+                    <img src="${url}" alt="${f.name}">
+                    <div class="thumb-status" id="status-${i}">Pendiente</div>
+                </div>`;
+        });
+    }
+
+    async function processImages() {
+        if (!selectedFiles.length) return;
+        const btn = document.getElementById('btn-process');
+        const progBar = document.getElementById('prog-bar');
+        const progFill = document.getElementById('prog-fill');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Procesando...';
+        progBar.style.display = 'block';
+
+        const fmt = document.querySelector('input[name="fmt"]:checked').value;
+        const ext = fmt === 'image/jpeg' ? 'jpg' : 'png';
+        const zip = new JSZip();
+        const TARGET_W = 1600, TARGET_H = 1200;
+
+        for (let i = 0; i < selectedFiles.length; i++) {
+            const status = document.getElementById(`status-${i}`);
+            status.textContent = 'Procesando...';
+            status.className = 'thumb-status processing';
+
+            await new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = TARGET_W;
+                    canvas.height = TARGET_H;
+                    const ctx = canvas.getContext('2d');
+
+                    // Fondo blanco
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, TARGET_W, TARGET_H);
+
+                    // Fit dentro de 1600x1200 manteniendo proporción
+                    const ratio = Math.min(TARGET_W / img.width, TARGET_H / img.height);
+                    const dw = Math.round(img.width * ratio);
+                    const dh = Math.round(img.height * ratio);
+                    const dx = Math.round((TARGET_W - dw) / 2);
+                    const dy = Math.round((TARGET_H - dh) / 2);
+                    ctx.drawImage(img, dx, dy, dw, dh);
+
+                    const quality = fmt === 'image/jpeg' ? 0.88 : undefined;
+                    canvas.toBlob(blob => {
+                        const originalName = selectedFiles[i].name.replace(/\.[^.]+$/, '');
+                        zip.file(`${originalName}_1600x1200.${ext}`, blob);
+                        status.textContent = '✓ Listo';
+                        status.className = 'thumb-status done';
+                        resolve();
+                    }, fmt, quality);
+
+                    URL.revokeObjectURL(img.src);
+                };
+                img.src = URL.createObjectURL(selectedFiles[i]);
+            });
+
+            progFill.style.width = `${Math.round(((i + 1) / selectedFiles.length) * 100)}%`;
+        }
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `fotos_ego_1600x1200_${ext}.zip`;
+        a.click();
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> ¡Descargado!';
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Optimizar y descargar ZIP';
+        }, 3000);
+    }
+
+    function resetOptimizer() {
+        selectedFiles = [];
+        renderQueue();
+        document.getElementById('prog-bar').style.display = 'none';
+        document.getElementById('prog-fill').style.width = '0%';
+    }
+
+    // ===================== LEARNING =====================
+    const learnData = {
+        dashboard: { title: "Dashboard", desc: "El Dashboard es tu centro de mando. Aquí verás de un vistazo el resumen de tu actividad, inmuebles recientes y próximas tareas.", icon: "fa-chart-line", links: [{ t: "Utilizar el Dashboard", l: "https://wiki-es.egorealestate.com/software/dashboard/utilizar-el-dashboard", i: "fa-gauge-high" }] },
+        contactos: { title: "Contactos", desc: "Gestiona tu cartera de clientes. Segmenta por etiquetas, importa bases de datos y realiza seguimiento de cada interesado.", icon: "fa-user-group", links: [{ t: "Subir contactos manualmente", l: "https://wiki-es.egorealestate.com/software/contactos/subir-contactos-manualmente", i: "fa-user-plus" }, { t: "Gestionar etiquetas", l: "https://wiki-es.egorealestate.com/software/contactos/gestion-de-etiquetas", i: "fa-tags" }, { t: "Carpeta del propietario (PDF)", l: "https://wiki-es.egorealestate.com/software/contactos/carpeta-del-propietario", i: "fa-file-pdf" }] },
+        inmuebles: { title: "Inmuebles", desc: "Sube fichas detalladas, gestiona fotos de calidad y comparte tus propiedades de forma atractiva con Smartlinks.", icon: "fa-house-laptop", links: [{ t: "Subir inmuebles paso a paso", l: "https://wiki-es.egorealestate.com/software/inmuebles/inmuebles/subir-inmuebles", i: "fa-cloud-arrow-up" }, { t: "Smartlinks de inmuebles", l: "https://wiki-es.egorealestate.com/software/inmuebles/inmuebles/smartlinks", i: "fa-link" }, { t: "Marca de agua en fotos", l: "https://wiki-es.egorealestate.com/software/inmuebles/inmuebles/marca-de-agua-en-las-fotos", i: "fa-stamp" }] },
+        oportunidades: { title: "Oportunidades", desc: "Controla tu embudo de ventas y gestiona cada fase de la negociación.", icon: "fa-briefcase", links: [{ t: "Crear nuevas oportunidades", l: "https://wiki-es.egorealestate.com/software/oportunidades/crear-oportunidades", i: "fa-lightbulb" }, { t: "Gestión del Embudo", l: "https://wiki-es.egorealestate.com/software/oportunidades/embudo-de-ventas", i: "fa-filter" }] },
+        tareas: { title: "Tareas y Calendario", desc: "Organiza tu agenda y programa recordatorios para llamadas, visitas y reuniones.", icon: "fa-calendar-check", links: [{ t: "Programar tareas", l: "https://wiki-es.egorealestate.com/software/tareas/programar-tareas", i: "fa-calendar-plus" }, { t: "Sincronizar con Google / Outlook", l: "https://wiki-es.egorealestate.com/es/software/configuraciones/sincronizar-calendarios", i: "fa-rotate" }] },
+        marketing: { title: "Campañas y Marketing", desc: "Crea boletines y landing pages diseñadas para captar nuevos leads.", icon: "fa-bullhorn", links: [{ t: "Campañas de Email", l: "https://wiki-es.egorealestate.com/ego-crm-realestate/software/campanas", i: "fa-paper-plane" }, { t: "Crear una Landing Page", l: "https://wiki-es.egorealestate.com/es/software/campanas/crear-una-landing-page", i: "fa-window-maximize" }] },
+        facturacion: { title: "Facturación", desc: "Emite facturas, controla cobros y gestiona tu contabilidad desde el CRM.", icon: "fa-file-invoice-dollar", links: [{ t: "Emitir facturas", l: "https://wiki-es.egorealestate.com/software/facturacion/emitir-facturas", i: "fa-file-invoice" }, { t: "Configuración Veri*Factu", l: "https://wiki-es.egorealestate.com/software/facturacion/veri-factu", i: "fa-shield-halved" }] },
+        configuracion: { title: "Configuración", desc: "Personaliza eGO a la medida de tu agencia.", icon: "fa-gears", links: [{ t: "Configurar empresa", l: "https://wiki-es.egorealestate.com/software/configuraciones/configuraciones-de-empresa", i: "fa-building-gear" }] }
+    };
+
+    let visitedLinks = JSON.parse(localStorage.getItem('ego_visited') || '[]');
+    visitedLinks = new Set(visitedLinks);
+    const totalItems = Object.values(learnData).reduce((a, c) => a + c.links.length, 0);
+
+    function updateProgress() {
+        const p = Math.round((visitedLinks.size / totalItems) * 100);
+        document.getElementById('learn-pfill').style.width = p + '%';
+        document.getElementById('percent-text').innerText = p + '%';
+        localStorage.setItem('ego_visited', JSON.stringify([...visitedLinks]));
+    }
+
+    function initLearnMenu() {
+        const menu = document.getElementById('learn-menu');
+        menu.innerHTML = Object.keys(learnData).map(key => `
+            <div class="menu-group" id="group-${key}">
+                <button class="learn-item" id="lbtn-${key}" onclick="showLearnSection('${key}')">
+                    <i class="fa-solid ${learnData[key].icon}" style="width:25px"></i> ${learnData[key].title}
+                </button>
+                <div class="mobile-content-slot" id="slot-${key}"></div>
+            </div>
+        `).join('');
+        updateProgress();
+    }
+
+    function showLearnSection(key) {
+        const s = learnData[key];
+        const isMobile = window.innerWidth < 900;
+        const slot = document.getElementById(`slot-${key}`);
+        const btn = document.getElementById(`lbtn-${key}`);
+
+        if (isMobile && btn.classList.contains('active')) {
+            btn.classList.remove('active'); slot.innerHTML = ''; return;
+        }
+        document.querySelectorAll('.learn-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const contentHtml = `
+            <div class="learn-content">
+                <div class="section-intro"><p>${s.desc}</p></div>
+                <div class="tutorial-grid">${s.links.map(link => `
+                <a href="${link.l}" target="_blank" class="tutorial-box ${visitedLinks.has(link.l) ? 'visited' : ''}" onclick="markVisit('${link.l}', '${key}')">
+                    <i class="fa-solid ${link.i}" style="color: var(--ego-blue); margin-bottom:10px; font-size:22px;"></i>
+                    <div>${link.t}</div>
+                </a>`).join('')}</div>
+                <div class="wiki-footer">
+                    <p style="margin:0 0 5px; font-size:13px; color:#94a3b8;">¿Necesitas más información?</p>
+                    <a href="https://wiki-es.egorealestate.com/" target="_blank" class="btn-wiki">WIKI COMPLETA</a>
+                </div>
+            </div>`;
+
+        if (isMobile) {
+            document.querySelectorAll('.mobile-content-slot').forEach(el => el.innerHTML = '');
+            slot.innerHTML = contentHtml;
+            setTimeout(() => slot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+        } else {
+            document.getElementById('learn-title').innerText = s.title;
+            document.getElementById('learn-content').innerHTML = contentHtml;
+        }
+    }
+
+    function markVisit(url) {
+        visitedLinks.add(url);
+        updateProgress();
+    }
+
+    function filterSections() {
+        const q = document.getElementById('learn-search').value.toLowerCase();
+        let anyVisible = false;
+        document.querySelectorAll('.menu-group').forEach(group => {
+            const show = group.innerText.toLowerCase().includes(q);
+            group.style.display = show ? 'block' : 'none';
+            if(show) anyVisible = true;
+        });
+    }
+
+    // ===================== CHATBOT IA =====================
+    let chatOpen = false;
+    let chatHistory = [];
+    let isBotTyping = false;
+
+    const SYSTEM_PROMPT = `Eres el asistente virtual oficial de eGO CRM, un software de gestión inmobiliaria español. 
+Tu misión es ayudar a nuevos clientes que acaban de empezar a usar el CRM.
+
+Conoces estas secciones del software:
+- Dashboard: Centro de mando con resumen de actividad
+- Contactos: Gestión de clientes, etiquetas, importación
+- Inmuebles: Subir fichas, fotos, Smartlinks, marca de agua
+- Oportunidades: Embudo de ventas, seguimiento de negociaciones
+- Tareas y Calendario: Agenda, sincronización con Google/Outlook
+- Campañas y Marketing: Email marketing, landing pages
+- Facturación: Emisión de facturas, Veri*Factu
+- Configuración: Usuarios, permisos, datos de empresa
+
+URLs útiles de la wiki:
+- Acceso CRM: https://admin.egorealestate.com/egocore
+- Wiki principal: https://wiki-es.egorealestate.com/
+- Subir inmuebles: https://wiki-es.egorealestate.com/software/inmuebles/inmuebles/subir-inmuebles
+- Crear usuarios: https://wiki-es.egorealestate.com/es/software/configuraciones/crear-usuarios
+- Oportunidades: https://wiki-es.egorealestate.com/software/oportunidades/crear-oportunidades
+- Soporte: support@egorealestate.com | Tel: +34 910 380 590
+
+Responde siempre en español, de forma amigable, concisa y práctica. 
+Si no sabes algo específico, deriva al soporte: support@egorealestate.com
+Usa emojis con moderación. Máximo 3-4 líneas por respuesta.`;
+
+    function toggleChat() {
+        chatOpen = !chatOpen;
+        document.getElementById('chat-window').classList.toggle('open', chatOpen);
+        if (chatOpen) document.getElementById('chat-input').focus();
+    }
+
+    function autoResize(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 80) + 'px';
+    }
+
+    function handleKey(e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    }
+
+    function sendChip(text) {
+        document.getElementById('chat-input').value = text;
+        sendMessage();
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text || isBotTyping) return;
+
+        input.value = '';
+        input.style.height = 'auto';
+        appendMsg(text, 'user');
+        chatHistory.push({ role: 'user', content: text });
+
+        isBotTyping = true;
+        document.getElementById('chat-send-btn').disabled = true;
+        const typingEl = appendTyping();
+
+        try {
+            const res = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: 'claude-sonnet-4-20250514',
+                    max_tokens: 1000,
+                    system: SYSTEM_PROMPT,
+                    messages: chatHistory
+                })
+            });
+            const data = await res.json();
+            const reply = data.content?.map(b => b.text || '').join('') || 'Lo siento, no pude procesar tu mensaje. Inténtalo de nuevo.';
+            typingEl.remove();
+            appendMsg(reply, 'bot');
+            chatHistory.push({ role: 'assistant', content: reply });
+        } catch(e) {
+            typingEl.remove();
+            appendMsg('⚠️ Error de conexión. Contacta a support@egorealestate.com', 'bot');
+        }
+
+        isBotTyping = false;
+        document.getElementById('chat-send-btn').disabled = false;
+        input.focus();
+    }
+
+    function appendMsg(text, type) {
+        const container = document.getElementById('chat-messages');
+        const div = document.createElement('div');
+        div.className = `msg ${type}`;
+        div.innerHTML = text.replace(/\n/g, '<br>');
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+        return div;
+    }
+
+    function appendTyping() {
+        const container = document.getElementById('chat-messages');
+        const div = document.createElement('div');
+        div.className = 'msg typing';
+        div.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+        return div;
+    }
+    </script>
+</body>
+</html>
